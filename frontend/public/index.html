@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt" class="h-full">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="minimum-scale=1, initial-scale=1, width=device-width" />
+  <meta name="theme-color" content="#f8fafc" />
+  <meta name="color-scheme" content="light" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+
+  <title>Whaticket · Carregando...</title>
+  <link rel="apple-touch-icon" href="%PUBLIC_URL%/apple-touch-icon.png" />
+  <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
+  <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Força tema claro no login antes do primeiro paint -->
+  <script>
+    (function () {
+      var path = location.pathname || "/";
+      var isLogin = /\/(login|signup|forgot-password)(\/|$|\?)/i.test(path) || path === "/";
+      try {
+        if (isLogin) {
+          localStorage.setItem("theme", "light");
+          document.documentElement.classList.remove("dark");
+          document.documentElement.setAttribute("data-theme", "light");
+
+          document.addEventListener("DOMContentLoaded", function () {
+            document.body.classList.add("login-page");
+          });
+        } else {
+          var theme = localStorage.getItem("theme");
+          if (theme === "dark") {
+            document.documentElement.classList.add("dark");
+            document.documentElement.setAttribute("data-theme", "dark");
+          } else {
+            document.documentElement.classList.remove("dark");
+            document.documentElement.setAttribute("data-theme", "light");
+          }
+        }
+      } catch (e) {
+        document.documentElement.classList.remove("dark");
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+
+  <style>
+    :root {
+      --brand: #2563eb;
+      --brand-dark: #1e40af;
+      --brand-light: #60a5fa;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    
+    body.splash-active {
+      overflow: hidden;
+    }
+
+    /* Animações suaves e elegantes */
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes logoEntrance {
+      0% {
+        opacity: 0;
+        transform: scale(0.5) rotateY(90deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotateY(0deg);
+      }
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { 
+        transform: translateY(0px);
+      }
+      50% { 
+        transform: translateY(-12px);
+      }
+    }
+
+    @keyframes ripple {
+      0% {
+        transform: scale(0.8);
+        opacity: 0.8;
+      }
+      100% {
+        transform: scale(2);
+        opacity: 0;
+      }
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg) translateX(70px) rotate(0deg); }
+      to { transform: rotate(360deg) translateX(70px) rotate(-360deg); }
+    }
+
+    @keyframes shimmerWave {
+      0% { 
+        transform: translateX(-100%);
+      }
+      100% { 
+        transform: translateX(200%);
+      }
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { 
+        opacity: 0.6;
+      }
+      50% { 
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes scaleIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Container principal - fundo branco total */
+    .splash-container {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .splash-container.splash-hide {
+      opacity: 0;
+      transform: scale(0.95);
+      pointer-events: none;
+    }
+
+    /* Card central - sem bordas, invisível no fundo branco */
+    .splash-card {
+      background: transparent;
+      padding: 4rem 3rem;
+      max-width: 500px;
+      width: 100%;
+      animation: scaleIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Linha superior sutil - removida */
+    .top-line {
+      display: none;
+    }
+
+    /* Logo container com círculos */
+    .logo-wrapper {
+      text-align: center;
+      margin-bottom: 3rem;
+      animation: slideInUp 0.6s ease-out 0.1s both;
+    }
+
+    .logo-container {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 140px;
+      height: 140px;
+      position: relative;
+      margin: 0 auto 2rem;
+    }
+
+    .logo-img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      position: relative;
+      z-index: 5;
+      animation: logoEntrance 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                 floatGentle 3s ease-in-out infinite 0.8s;
+      filter: drop-shadow(0 8px 24px rgba(37, 99, 235, 0.25));
+    }
+
+    /* Anéis sutis ao redor da logo */
+    .logo-ring {
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      border: 2px solid var(--brand);
+      opacity: 0;
+      animation: ripple 3s ease-out infinite;
+    }
+
+    .logo-ring:nth-child(2) {
+      animation-delay: 1s;
+    }
+
+    /* Partículas orbitando - minimalista */
+    .orbit-container {
+      position: absolute;
+      inset: -30px;
+      pointer-events: none;
+    }
+
+    .orbit-particle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      background: var(--brand);
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(37, 99, 235, 0.6);
+      animation: orbitSpin 8s linear infinite;
+      opacity: 0.7;
+    }
+
+    .orbit-particle:nth-child(2) {
+      animation-delay: -4s;
+      opacity: 0.5;
+    }
+
+    /* Glow sutil */
+    .logo-glow {
+      position: absolute;
+      inset: -20%;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, transparent 70%);
+      border-radius: 50%;
+      animation: glowPulse 3s ease-in-out infinite;
+      filter: blur(25px);
+    }
+
+    /* Textos - limpos e legíveis */
+    .content-wrapper {
+      text-align: center;
+      animation: slideInUp 0.6s ease-out 0.2s both;
+    }
+
+    .title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: #64748b;
+      margin-bottom: 1rem;
+      font-weight: 500;
+    }
+
+    .version {
+      display: inline-block;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--brand);
+      background: rgba(37, 99, 235, 0.08);
+      padding: 0.375rem 1rem;
+      border-radius: 9999px;
+    }
+
+    /* Barra de progresso - limpa e elegante */
+    .progress-section {
+      margin-top: 3rem;
+      animation: slideInUp 0.6s ease-out 0.3s both;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: rgba(226, 232, 240, 0.6);
+      border-radius: 9999px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand), var(--brand-light));
+      border-radius: 9999px;
+      width: 0%;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      box-shadow: 0 0 20px rgba(37, 99, 235, 0.4);
+    }
+
+    .progress-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: -30px;
+      width: 30px;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6));
+      animation: shimmerWave 1.5s ease-in-out infinite;
+    }
+
+    .progress-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1rem;
+      font-size: 0.875rem;
+    }
+
+    .progress-status {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--brand);
+      position: relative;
+      box-shadow: 0 0 12px rgba(37, 99, 235, 0.6);
+      animation: glowPulse 2s ease-in-out infinite;
+    }
+
+    .progress-percentage {
+      font-weight: 700;
+      font-size: 1.125rem;
+      color: #1f2937;
+    }
+
+    /* Footer - minimalista */
+    .footer {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(226, 232, 240, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+      color: #94a3b8;
+      font-weight: 500;
+      animation: slideInUp 0.6s ease-out 0.4s both;
+    }
+
+    .online-indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+    }
+
+    /* Luzes de fundo - removidas para manter branco puro */
+    .bg-light {
+      display: none;
+    }
+
+    /* Responsivo */
+    @media (max-width: 640px) {
+      .splash-card {
+        padding: 3rem 2rem;
+      }
+
+      .title {
+        font-size: 1.75rem;
+      }
+
+      .logo-container {
+        width: 120px;
+        height: 120px;
+      }
+    }
+
+    /* Inputs brancos no login */
+    body.login-page .MuiInputBase-root,
+    body.login-page .MuiOutlinedInput-root,
+    body.login-page .MuiOutlinedInput-input,
+    body.login-page .MuiInputBase-input,
+    body.login-page .MuiInputAdornment-root {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+    body.login-page .MuiOutlinedInput-root.Mui-focused,
+    body.login-page .MuiOutlinedInput-root.Mui-disabled,
+    body.login-page .MuiOutlinedInput-root.Mui-error,
+    body.login-page .MuiOutlinedInput-root.MuiInputBase-adornedStart,
+    body.login-page .MuiOutlinedInput-root.MuiInputBase-adornedEnd,
+    body.login-page .MuiOutlinedInput-root:hover {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+    body.login-page .MuiOutlinedInput-notchedOutline {
+      border-color: #e5e7eb !important;
+    }
+    body.login-page .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+      border-color: #cbd5e1 !important;
+    }
+    body.login-page .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+      border-color: #2563eb !important;
+    }
+    body.login-page input:-webkit-autofill,
+    body.login-page input:-webkit-autofill:hover,
+    body.login-page input:-webkit-autofill:focus {
+      -webkit-text-fill-color: #000000 !important;
+      transition: background-color 9999s ease-out 0s !important;
+      box-shadow: 0 0 0px 1000px #ffffff inset !important;
+    }
+  </style>
+
+  <script>
+    if (!crossOriginIsolated) { SharedArrayBuffer = ArrayBuffer; }
+  </script>
+</head>
+
+<body class="h-full antialiased splash-active">
+  <!-- Luzes de fundo sutis -->
+  <div class="bg-light bg-light-1"></div>
+  <div class="bg-light bg-light-2"></div>
+
+  <!-- Splash Screen -->
+  <div id="splash" class="splash-container">
+    <div class="splash-card">
+      <!-- Linha superior -->
+      <div class="top-line"></div>
+
+      <!-- Logo -->
+      <div class="logo-wrapper">
+        <div class="logo-container">
+          <div class="logo-glow"></div>
+          <div class="logo-ring"></div>
+          <div class="logo-ring"></div>
+          <div class="orbit-container">
+            <div class="orbit-particle"></div>
+            <div class="orbit-particle"></div>
+          </div>
+          <img src="%PUBLIC_URL%/logo.png" alt="Logo" class="logo-img" />
+        </div>
+      </div>
+
+      <!-- Conteúdo -->
+      <div class="content-wrapper">
+        <h1 class="title">Carregando</h1>
+        <p class="subtitle">Preparando seu ambiente</p>
+        <span class="version" id="app-version">V.15.0.0</span>
+      </div>
+
+      <!-- Barra de progresso -->
+      <div class="progress-section">
+        <div class="progress-track">
+          <div id="progress" class="progress-bar"></div>
+        </div>
+        <div class="progress-info">
+          <div class="progress-status">
+            <span class="status-dot"></span>
+            <span id="progress-text">Inicializando</span>
+          </div>
+          <span id="progress-label" class="progress-percentage">0%</span>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer">
+        <span class="online-indicator"></span>
+        <span>Sistema online</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Root da aplicação React -->
+  <div id="root"></div>
+  <noscript class="block px-6 py-4 text-sm">
+    Você precisa habilitar o JavaScript para executar este app.
+  </noscript>
+
+  <script>
+    (function setupBrand() {
+      window.setSplashBrand = function (hex) {
+        try {
+          document.documentElement.style.setProperty('--brand', hex);
+          const darkHex = adjustColor(hex, -20);
+          const lightHex = adjustColor(hex, 40);
+          document.documentElement.style.setProperty('--brand-dark', darkHex);
+          document.documentElement.style.setProperty('--brand-light', lightHex);
+        } catch (e) {}
+      };
+
+      function adjustColor(hex, percent) {
+        const num = parseInt(hex.replace("#", ""), 16);
+        const amt = Math.round(2.55 * percent);
+        const R = (num >> 16) + amt;
+        const G = (num >> 8 & 0x00FF) + amt;
+        const B = (num & 0x0000FF) + amt;
+        return "#" + (0x1000000 + (R<255?R<1?0:R:255)*0x10000 +
+          (G<255?G<1?0:G:255)*0x100 + (B<255?B<1?0:B:255))
+          .toString(16).slice(1);
+      }
+
+      window.setAppVersion = function (v) {
+        const versionLabel = document.getElementById("app-version");
+        if (versionLabel) {
+          versionLabel.textContent = v ? `V.${v}` : "V.15.0.0";
+        }
+      };
+
+      window.setAppVersion("15.0.0");
+    })();
+
+    (function bootProgress() {
+      let p = 0;
+      const bar = document.getElementById("progress");
+      const label = document.getElementById("progress-label");
+      const text = document.getElementById("progress-text");
+      const splash = document.getElementById("splash");
+
+      const stages = [
+        { threshold: 20, text: "Carregando recursos" },
+        { threshold: 40, text: "Conectando" },
+        { threshold: 60, text: "Sincronizando" },
+        { threshold: 80, text: "Finalizando" },
+        { threshold: 100, text: "Pronto" }
+      ];
+
+      const timer = setInterval(() => {
+        if (p < 55) p += 7;
+        else if (p < 80) p += 4;
+        else if (p < 98) p += Math.max(1, (99 - p) / 12);
+
+        const currentStage = stages.find(s => p < s.threshold) || stages[stages.length - 1];
+        
+        if (bar) bar.style.width = p + "%";
+        if (label) label.textContent = Math.min(100, Math.round(p)) + "%";
+        if (text) text.textContent = currentStage.text;
+      }, 550);
+
+      window.finishProgress = () => {
+        p = 100;
+        if (bar) bar.style.width = "100%";
+        if (label) label.textContent = "100%";
+        if (text) text.textContent = "Pronto";
+        clearInterval(timer);
+        setTimeout(() => splash && splash.classList.add("splash-hide"), 400);
+        setTimeout(() => {
+          splash && splash.remove();
+          document.body.classList.remove('splash-active');
+        }, 950);
+      };
+    })();
+  </script>
+</body>
+</html>
